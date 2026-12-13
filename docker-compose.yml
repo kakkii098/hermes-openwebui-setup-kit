@@ -19,7 +19,6 @@ services:
       - OPENAI_BASE_URL=http://nginx:9006               
       - OPENAI_API_KEY=$OPENAI_API_KEY
       - GEMINI_API_KEY=$GEMINI_API_KEY
-      - STT_OPENAI_BASE_URL=https://$HOST_NAME:9001/v1  # hermes desktop から見えるアドレスを指定, ポートは nginx の stt 
       - TTS_OPENAI_VOICE=jf_alpha
       - VOICE_TOOLS_OPENAI_KEY=$KOKORO_API_KEY
       - SEARXNG_URL=http://searxng:8080
