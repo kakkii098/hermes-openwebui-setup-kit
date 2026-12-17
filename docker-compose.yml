@@ -6,6 +6,7 @@ services:
     hostname: hermes
     networks:
       - llm_services
+      - firecrawl_services
     volumes:
       - ./volumes/hermes/opt/data:/opt/data
       - ./volumes/hermes/data/:/data
@@ -22,6 +23,7 @@ services:
       - TTS_OPENAI_VOICE=jf_alpha
       - VOICE_TOOLS_OPENAI_KEY=$KOKORO_API_KEY
       - SEARXNG_URL=http://searxng:8080
+      - FIRECRAWL_API_URL=http://firecrawl:3002
       - API_SERVER_ENABLED=true
       - API_SERVER_KEY=$HERMES_API_KEY
       - API_SERVER_HOST=0.0.0.0
@@ -161,6 +163,95 @@ services:
   #       cd /app && \
   #       python3 -m uvicorn main:app --host 0.0.0.0 --port 8880
   #     "
+  # Web 抽出エンジン(firecrawl)関連サービス ここから
+  playwright:
+    image: ghcr.io/firecrawl/playwright-service:latest
+    container_name: playwright
+    hostname: playwright
+    networks:
+      - firecrawl_services
+    environment:
+      - PORT=3000
+    cap_drop: 
+      - ALL # 権限を出来るだけ削ぎ落とす
+    security_opt:
+      - no-new-privileges:true # 権限昇格攻撃を出来るだけ防ぐ
+    cpus: 2.0     # 使用できる CPU コアを 2.0 個までとする。
+    mem_limit: 2G # 使用できるメモリを 2GiB までとする。リソース枯渇への対策
+  redis:
+    image: redis:alpine
+    container_name: redis
+    hostname: redis
+    command: redis-server --bind 0.0.0.0 --port 6379
+    networks:
+      - firecrawl_services
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    command: rabbitmq-server
+    networks:
+      - firecrawl_services
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      retries: 3
+  nuq-postgres:
+    build:
+      context: ./volumes/nuq-postgres
+      args:
+        PG_MAJOR: "16"
+    container_name: nuq-postgres
+    hostname: nuq-postgres
+    networks:
+      - firecrawl_services
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - ./volumes/nuq-postgres/postgres:/var/lib/postgresql/data
+      - ./volumes/nuq-postgres/initdb/nuq.sql:/docker-entrypoint-initdb.d/nuq.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  firecrawl:
+    image: ghcr.io/firecrawl/firecrawl:latest
+    container_name: firecrawl
+    hostname: firecrawl
+    environment:
+      HOST: "0.0.0.0"
+      PORT: 3002
+      REDIS_URL: redis://redis:6379
+      REDIS_RATE_LIMIT_URL: redis://redis:6379
+      PLAYWRIGHT_MICROSERVICE_URL: http://playwright:3000/scrape
+      NUQ_RABBITMQ_URL: amqp://rabbitmq:5672
+      NUQ_DATABASE_URL: postgresql://postgres:postgres@nuq-postgres:5432/postgres
+      POSTGRES_HOST: nuq-postgres
+      USE_DB_AUTHENTICATION: false # 同一 docker コンテナネットワークからアクセスするため認証を行わない
+      ENV: local
+    depends_on:
+      redis:
+        condition: service_started
+      playwright:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      nuq-postgres:
+        condition: service_started
+    networks:
+      - firecrawl_services
+      - llm_services
+    cpus: 2.0       # 使用できる CPU コアを 2.0 個までとする。
+    mem_limit: 4G   # 使用できるメモリを 2GiB までとする。リソース枯渇への対策
+  # Web 抽出エンジン(firecrawl)関連サービス ここまで
+
 networks:
+  # 全体のネットワーク
   llm_services:
+    driver: bridge
+  # Web 抽出サービス(firecrawl)関連サービス専用のネットワーク
+  firecrawl_services:
     driver: bridge
