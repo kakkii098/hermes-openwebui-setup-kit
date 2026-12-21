@@ -8,3 +8,6 @@ volumes/hermes/cert/openai-compatible-service.crt
 volumes/open-webui/app/backend/data/*
 volumes/nginx/external-server-certs/*
 volumes/hermes/certs/openai-compatible-service.crt
+volumes/mem0/history/*
+volumes/mem0_neo4j/data/*
+volumes/mem0_embedding/llama_cache/*

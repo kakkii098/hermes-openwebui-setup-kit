@@ -138,6 +138,14 @@ server {
         proxy_pass http://stt:9000;
     }
 
+    # Embedding(テキスト系統分類): http://mem0_embedding へ
+    location ~ ^/(v1/)?embeddings {
+        rewrite "^/(v1/)?embeddings" /v1/embeddings break;
+        proxy_pass http://mem0_embedding:8080;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
     # チャットの転送: ${OPENAI_API_BASE_URL} へ
     location ~ ^/(v1/)?chat/completions {
         # 厳密に /chat/completions だけを対象とし、/v1/chat/completions へ書き換え
@@ -180,7 +188,4 @@ server {
         proxy_set_header Host $host;
 
     }
-
-
-
 }
