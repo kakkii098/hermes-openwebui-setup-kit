@@ -77,6 +77,7 @@ services:
       - ./volumes/searxng/etc/searxng/settings.yml:/etc/searxng/settings.yml
     environment:
       - SEARXNG_SECRET=$SEARXNG_SECRET
+      - SEARXNG_CONTACT_URL=$SEARXNG_CONTACT_URL
   # 文字起こし(Speech To Text)エンジン
   stt:
     image: python:3.13
