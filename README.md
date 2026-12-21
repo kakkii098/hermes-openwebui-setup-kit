@@ -60,6 +60,17 @@ hermes からのみアクセスでき、外部にポートを開いていませ�
 - rabbitmq
 - nuq-postgres
 
+### mem0 : エージェント記憶領域プロバイダ
+AI エージェントの記憶領域のプロバイダサービスです。
+hermes からアクセスできます。
+以下のコンテナも関連サービスです
+- mem0_embedding
+- mem0_neo4j
+- mem0_postgres
+- mem0_init
+- mem0_builder
+
+
 ### stt: STT(Speech To Text)エンジン
 音声入力を使用するための文字起こしサービスです。  
 OpenAI API 互換のエンドポイント(/audio/transcriptions)を持っています。  
