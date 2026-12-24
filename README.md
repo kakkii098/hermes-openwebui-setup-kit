@@ -10,6 +10,7 @@ LLM のための関連サービスのコンテナ
 
 ## 初期設定
 ### SSL証明書の信頼
+#### 本サービスとクライアントPCの SSL 接続
 以下の手順で自己署名証明書を発行・信頼してください。
 
 ・コンテナのホストOS: 証明書を発行
@@ -20,6 +21,12 @@ chmod +x generate_certs.sh
 
 ・サービスを利用するクライアントPC: 証明書を信頼
 - ./volumes/nginx/certs/nginx.crt をルート証明書機関の証明書として信頼する
+
+#### OpenAI Compatible API と本サービスの SSL 接続
+以下のフォルダに信頼したい外部サービスの SSL 証明書(.crt)を配置してください。
+```
+.\volumes\nginx\external-server-certs\
+```
 
 ### 各種変数の設定
 ・コンテナのホストOS

@@ -1,14 +1,15 @@
 #!/bin/bash
+# generate_certs.sh
+# Nginx 用自己署名 SSL 証明書の生成
 # ホストの IP アドレス(IPv4/LAN内)
 echo "Generating self-signed SSL certificates for Nginx..."
 
-HOST_IP="$(hostname -I | grep -oE '192.168.[0-9]+.[0-9]+')" # 192.168.xxx.xxx のアドレスを取り出し
+# LANへ出ていくインタフェイスの IP (例: 192.168.xxx.xxx )を取り出し
+HOST_IP=$(ip -4 route get 8.8.8.8 | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}')
 
 echo "Host IP Address: $HOST_IP"
 echo "if you want to use a different IP address, please set the HOST_IP variable in this script."
-# HOST_IP="xxx.xxx.xxx.xxx" # ここに使用したいIPアドレスを設定してください
-
-P12_PASSWORD="changeIt"
+# HOST_IP="xxx.xxx.xxx.xxx" # (上書き用) ここに使用したいIPアドレスを設定してください
 
 # Nginxコンテナ名
 NGINX_CONTAINER="nginx"
